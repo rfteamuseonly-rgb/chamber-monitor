@@ -8,7 +8,6 @@ st.set_page_config(page_title="Chamber 環境雲端看板", layout="wide", initi
 # ==========================================
 # 0. 網頁平滑自動重整機制
 # ==========================================
-# 背景定時更新，不會刷白畫面
 st_autorefresh(interval=300000, limit=None, key="data_refresh")
 
 st.markdown("<h2 style='margin-bottom:10px;'>🏭 Chamber 溫濕度雲端即時監控</h2>", unsafe_allow_html=True)
@@ -25,7 +24,8 @@ Chambers = {
 all_floors = list(Chambers.keys())
 
 STYLE_OPTIONS = [
-    "經典簡約卡片", "科技儀表板 (深色)", "新擬態風格 (柔和)", "極簡進度條 (直觀)",
+    "經典簡約卡片", "深色工業戰情室", "清爽淺色卡片",
+    "科技儀表板 (深色)", "新擬態風格 (柔和)", "極簡進度條 (直觀)",
     "賽博龐克 (霓虹科幻)", "玻璃擬物 (液體波紋)", "極簡光環 (脈動警報)"
 ]
 
@@ -39,7 +39,6 @@ else:
 
 if "floors" in st.query_params:
     init_floors = st.query_params.get_all("floors")
-    # 過濾掉異常值
     init_floors = [f for f in init_floors if f in all_floors]
     if not init_floors:
         init_floors = all_floors
@@ -57,7 +56,7 @@ with st.expander("⚙️ 點擊展開 / 隱藏介面設定 (風格切換)", expa
         STYLE_OPTIONS,
         index=STYLE_OPTIONS.index(init_style),
         key="ui_style", 
-        on_change=sync_to_url, # 觸發同步
+        on_change=sync_to_url,
         horizontal=True
     )
     
@@ -66,17 +65,16 @@ with st.expander("⚙️ 點擊展開 / 隱藏介面設定 (風格切換)", expa
         options=all_floors,
         default=init_floors,
         key="floor_filter",
-        on_change=sync_to_url # 觸發同步
+        on_change=sync_to_url
     )
 
-# 確保首次載入時，網址列也有參數
 if "style" not in st.query_params or "floors" not in st.query_params:
     sync_to_url()
 
 st.markdown("<hr style='margin-top: 5px; margin-bottom: 15px;'>", unsafe_allow_html=True)
 
 # ==========================================
-# 2. 完整展開的 CSS 樣式定義 (包含大字體與並排修正)
+# 2. 完整展開的 CSS 樣式定義
 # ==========================================
 st.markdown("""
 <style>
@@ -98,6 +96,139 @@ css_classic = """
     .data-val { font-weight: bold; margin-left: 5px; font-size: 1.15em;}
     .data-row { margin: 3px 0; }
     .timestamp { font-size: 0.75em; color: #888; text-align: right; margin-top: 6px; }
+</style>
+"""
+
+# 新增 1：深色工業戰情室風
+css_dark_warroom = """
+<style>
+    .stApp { background-color: #0b1120; color: #f1f5f9; }
+    h1, h2, h3, h4, h5, h6 { color: #f8fafc !important; }
+    hr { border-color: #1e293b !important; }
+    .war-card {
+        background: linear-gradient(180deg, #162032 0%, #0f172a 100%);
+        border: 1px solid #1e293b;
+        border-top: 3px solid #10b981;
+        border-radius: 10px;
+        padding: 14px;
+        margin-bottom: 14px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+    }
+    .war-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+    }
+    .war-room { font-size: 1.3em; font-weight: 800; color: #ffffff; letter-spacing: 0.5px; }
+    .war-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+    .war-metrics {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 10px;
+    }
+    .war-metric-box {
+        flex: 1;
+        background: rgba(15, 23, 42, 0.7);
+        border: 1px solid #1e293b;
+        border-radius: 6px;
+        padding: 8px 10px;
+    }
+    .war-label { font-size: 0.75em; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px; }
+    .war-val { font-size: 1.35em; font-weight: 700; color: #f8fafc; margin-top: 2px; font-family: 'Consolas', 'Roboto Mono', monospace; }
+    .war-bar-bg { background: #1e293b; height: 4px; border-radius: 2px; width: 100%; margin-top: 6px; overflow: hidden; }
+    .war-bar-fill { height: 100%; border-radius: 2px; }
+    .war-footer {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.75em;
+        color: #64748b;
+        border-top: 1px solid #1e293b;
+        padding-top: 6px;
+    }
+
+    /* 狀態配色 */
+    .war-green { border-top-color: #10b981; }
+    .war-green .war-dot { background-color: #10b981; box-shadow: 0 0 8px #10b981; }
+    .war-green .war-bar-fill { background: linear-gradient(90deg, #059669, #34d399); }
+
+    .war-yellow { border-top-color: #f59e0b; background: linear-gradient(180deg, #231e14 0%, #0f172a 100%); }
+    .war-yellow .war-dot { background-color: #f59e0b; box-shadow: 0 0 8px #f59e0b; }
+    .war-yellow .war-val { color: #fbbf24; }
+    .war-yellow .war-bar-fill { background: linear-gradient(90deg, #d97706, #fbbf24); }
+
+    .war-red { border-top-color: #ef4444; background: linear-gradient(180deg, #261418 0%, #0f172a 100%); box-shadow: 0 0 15px rgba(239, 68, 68, 0.25); }
+    .war-red .war-dot { background-color: #ef4444; box-shadow: 0 0 10px #ef4444; }
+    .war-red .war-val { color: #f87171; }
+    .war-red .war-bar-fill { background: linear-gradient(90deg, #dc2626, #f87171); }
+
+    .war-offline { border-top-color: #475569; opacity: 0.75; }
+    .war-offline .war-dot { background-color: #475569; }
+    .war-offline .war-bar-fill { background: #475569; }
+</style>
+"""
+
+# 新增 2：清爽淺色卡片風
+css_clean_light = """
+<style>
+    .stApp { background-color: #f4f7f9; color: #1e293b; }
+    h1, h2, h3 { color: #0f172a !important; }
+    .clean-card {
+        background-color: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 15px;
+        margin-bottom: 14px;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        transition: all 0.2s ease;
+    }
+    .clean-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+    }
+    .clean-room { font-size: 1.3em; font-weight: 800; color: #0f172a; }
+    .clean-badge {
+        font-size: 0.72em;
+        font-weight: 700;
+        padding: 3px 9px;
+        border-radius: 999px;
+        letter-spacing: 0.3px;
+    }
+    .clean-metrics {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 10px;
+    }
+    .clean-metric-item { flex: 1; }
+    .clean-label { font-size: 0.78em; color: #64748b; font-weight: 600; margin-bottom: 2px; }
+    .clean-val { font-size: 1.45em; font-weight: 800; color: #0f172a; }
+    .clean-footer {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.75em;
+        color: #94a3b8;
+        border-top: 1px solid #f1f5f9;
+        padding-top: 7px;
+    }
+
+    /* 狀態配色 */
+    .clean-green .clean-badge { background-color: #dcfce7; color: #15803d; }
+
+    .clean-yellow { border-color: #fde68a; background-color: #fffdf5; }
+    .clean-yellow .clean-badge { background-color: #fef3c7; color: #b45309; }
+    .clean-yellow .clean-val { color: #b45309; }
+
+    .clean-red { border-color: #fecaca; background-color: #fff8f8; }
+    .clean-red .clean-badge { background-color: #fee2e2; color: #b91c1c; }
+    .clean-red .clean-val { color: #b91c1c; }
+
+    .clean-offline { background-color: #f8fafc; opacity: 0.8; }
+    .clean-offline .clean-badge { background-color: #e2e8f0; color: #475569; }
+    .clean-offline .clean-val { color: #64748b; }
 </style>
 """
 
@@ -248,6 +379,8 @@ css_ringpulse = """
 """
 
 if style_choice == "經典簡約卡片": st.markdown(css_classic, unsafe_allow_html=True)
+elif style_choice == "深色工業戰情室": st.markdown(css_dark_warroom, unsafe_allow_html=True)
+elif style_choice == "清爽淺色卡片": st.markdown(css_clean_light, unsafe_allow_html=True)
 elif style_choice == "科技儀表板 (深色)": st.markdown(css_modern, unsafe_allow_html=True)
 elif style_choice == "新擬態風格 (柔和)": st.markdown(css_neumorphism, unsafe_allow_html=True)
 elif style_choice == "極簡進度條 (直觀)": st.markdown(css_minimal, unsafe_allow_html=True)
@@ -267,7 +400,6 @@ def get_latest_data():
     try:
         df = pd.read_csv(CSV_URL)
 
-        # 🌟 關鍵修正：相容 7 欄（含機型、IP）與 5 欄（舊格式），避免欄位數量不符報錯
         if len(df.columns) >= 7:
             df = df.iloc[:, :7]
             df.columns = ['更新時間', 'Chamber', '溫度', '濕度', '狀態', '機型', 'IP']
@@ -277,7 +409,6 @@ def get_latest_data():
             df['機型'] = "---"
             df['IP'] = "---"
 
-        # 清理 Chamber 名稱（避免 pandas 讀成 "502.0" 或帶有前後空白導致比對不到）
         df['Chamber'] = df['Chamber'].astype(str).str.replace(r'\.0$', '', regex=True).str.strip()
         latest_df = df.drop_duplicates(subset=['Chamber'], keep='first')
 
@@ -292,7 +423,6 @@ def get_latest_data():
             }
         return data_dict
     except Exception as e:
-        # 顯示實際錯誤訊息，方便日後排查
         st.error(f"⚠️ 資料讀取異常：{e}")
         return {}
 
@@ -306,7 +436,7 @@ def get_status_color(temp, humi):
     except: return "offline"
 
 # ==========================================
-# 4. 介面渲染函數 (加入 機型 與 IP 顯示)
+# 4. 介面渲染函數
 # ==========================================
 def render_card(chamber_id, data_dict):
     room_data = data_dict.get(chamber_id, {})
@@ -316,7 +446,6 @@ def render_card(chamber_id, data_dict):
     m_type_raw = room_data.get('type', "---")
     ip_raw = room_data.get('ip', "---")
     
-    # 數值與空值防呆處理（避免舊資料空白欄位顯示成 nan）
     temp_disp = f"{float(temp):.1f}°C" if temp != "---" and not pd.isna(temp) else "--"
     humi_disp = f"{float(humi):.1f}%" if humi != "---" and not pd.isna(humi) else "--"
     m_type = "---" if pd.isna(m_type_raw) or str(m_type_raw).strip() == "" else str(m_type_raw).strip()
@@ -328,7 +457,6 @@ def render_card(chamber_id, data_dict):
     temp_pct = min((float(temp) / 40.0) * 100, 100) if temp != "---" and not pd.isna(temp) else 0
     humi_pct = min((float(humi) / 100.0) * 100, 100) if humi != "---" and not pd.isna(humi) else 0
 
-    # 統一的底部資訊列字串
     meta_info = f"{m_type} · {ip_addr}"
 
     if style_choice == "經典簡約卡片":
@@ -339,6 +467,45 @@ def render_card(chamber_id, data_dict):
             f'<div class="data-row">Humidity: <span class="data-val">{humi_disp}</span></div>'
             f'<div style="display:flex; justify-content:space-between; font-size:0.75em; color:#888; margin-top:8px; border-top:1px solid #eee; padding-top:4px;">'
             f'<span>{meta_info}</span><span>{time_disp}</span></div></div>'
+        )
+
+    elif style_choice == "深色工業戰情室":
+        return (
+            f'<div class="war-card war-{status}">'
+            f'<div class="war-header"><span class="war-room">{chamber_id}</span><span class="war-dot"></span></div>'
+            f'<div class="war-metrics">'
+            f'<div class="war-metric-box">'
+            f'<div class="war-label">TEMP</div>'
+            f'<div class="war-val">{temp_disp}</div>'
+            f'<div class="war-bar-bg"><div class="war-bar-fill" style="width: {temp_pct}%;"></div></div>'
+            f'</div>'
+            f'<div class="war-metric-box">'
+            f'<div class="war-label">HUMIDITY</div>'
+            f'<div class="war-val">{humi_disp}</div>'
+            f'<div class="war-bar-bg"><div class="war-bar-fill" style="width: {humi_pct}%;"></div></div>'
+            f'</div>'
+            f'</div>'
+            f'<div class="war-footer"><span>{meta_info}</span><span>{time_disp}</span></div>'
+            f'</div>'
+        )
+
+    elif style_choice == "清爽淺色卡片":
+        badge_map = {
+            "green": "NORMAL",
+            "yellow": "ATTENTION",
+            "red": "ALARM",
+            "offline": "OFFLINE"
+        }
+        badge_text = badge_map.get(status, "OFFLINE")
+        return (
+            f'<div class="clean-card clean-{status}">'
+            f'<div class="clean-header"><span class="clean-room">{chamber_id}</span><span class="clean-badge">{badge_text}</span></div>'
+            f'<div class="clean-metrics">'
+            f'<div class="clean-metric-item"><div class="clean-label">Temp</div><div class="clean-val">{temp_disp}</div></div>'
+            f'<div class="clean-metric-item"><div class="clean-label">Humidity</div><div class="clean-val">{humi_disp}</div></div>'
+            f'</div>'
+            f'<div class="clean-footer"><span>{meta_info}</span><span>{time_disp}</span></div>'
+            f'</div>'
         )
     
     elif style_choice == "科技儀表板 (深色)":
@@ -390,7 +557,6 @@ def render_card(chamber_id, data_dict):
         )
     
     elif style_choice == "玻璃擬物 (液體波紋)":
-        # 注意：必須加上 position:relative; z-index:2; 才不會被底層液體動畫蓋住
         return (
             f'<div class="glass-card glass-{status}">'
             f'<div class="glass-liquid" style="top: {100 - (humi_pct * 0.8)}%;"></div>'
