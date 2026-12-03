@@ -24,6 +24,7 @@ Chambers = {
 all_floors = list(Chambers.keys())
 
 STYLE_OPTIONS = [
+    "未來 HUD 科技感", "活潑彩色 Bento", "酷炫高對比霓虹",
     "深色工業戰情室", "清爽淺色卡片", "經典簡約卡片",
     "科技儀表板 (深色)", "新擬態風格 (柔和)", "極簡進度條 (直觀)",
     "賽博龐克 (霓虹科幻)", "玻璃擬物 (液體波紋)", "極簡光環 (脈動警報)"
@@ -32,9 +33,9 @@ STYLE_OPTIONS = [
 if "style" in st.query_params:
     init_style = st.query_params["style"]
     if init_style not in STYLE_OPTIONS:
-        init_style = "深色工業戰情室"
+        init_style = "未來 HUD 科技感"
 else:
-    init_style = "深色工業戰情室"
+    init_style = "未來 HUD 科技感"
 
 if "floors" in st.query_params:
     init_floors = st.query_params.get_all("floors")
@@ -72,7 +73,7 @@ if "style" not in st.query_params or "floors" not in st.query_params:
 st.markdown("<hr style='margin-top: 5px; margin-bottom: 15px;'>", unsafe_allow_html=True)
 
 # ==========================================
-# 2. CSS 樣式定義 (含深色選單修正與設計稿 1:1 還原)
+# 2. CSS 樣式定義 (含深色選單修正與 3 款新設計稿)
 # ==========================================
 st.markdown("""
 <style>
@@ -82,19 +83,11 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-# ------------------------------------------
-# 風格 A：深色工業戰情室 (1:1 還原設計稿 1)
-# ------------------------------------------
-css_dark_warroom = """
-<style>
-    .stApp { background-color: #0b101b; color: #f8fafc; }
-    h1, h2, h3, h4, h5, h6 { color: #f8fafc !important; }
-    hr { border-color: #1e293b !important; }
-
-    /* 徹底修正深色模式下 Expander / Radio / Multiselect 的文字與背景 */
+# 共用：深色背景下修正 Streamlit 原生 Expander / Radio / Multiselect 文字與底色
+DARK_WIDGET_FIX = """
     [data-testid="stExpander"] {
-        background-color: #111827 !important;
-        border: 1px solid #1f2937 !important;
+        background-color: rgba(13, 22, 36, 0.9) !important;
+        border: 1px solid rgba(56, 189, 248, 0.35) !important;
         border-radius: 10px !important;
     }
     [data-testid="stExpander"] summary,
@@ -104,187 +97,342 @@ css_dark_warroom = """
     [data-testid="stExpander"] span {
         color: #f1f5f9 !important;
     }
-    [data-testid="stExpander"] svg {
-        fill: #f1f5f9 !important;
-    }
+    [data-testid="stExpander"] svg { fill: #f1f5f9 !important; }
     [data-baseweb="select"] > div {
-        background-color: #1e293b !important;
+        background-color: #111c2d !important;
         border-color: #334155 !important;
         color: #f8fafc !important;
     }
-    [data-baseweb="select"] input {
-        color: #f8fafc !important;
-    }
+    [data-baseweb="select"] input { color: #f8fafc !important; }
+"""
 
-    /* 戰情室卡片主體 */
-    .war-card {
-        background: linear-gradient(160deg, #161f30 0%, #0f1623 100%);
-        border: 1px solid #1e293b;
-        border-top: 2px solid #2dd4bf;
-        border-radius: 10px;
-        padding: 15px 16px 12px 16px;
+# ------------------------------------------
+# 新設計稿 1：未來 HUD 科技感
+# ------------------------------------------
+css_hud_scifi = f"""
+<style>
+    .stApp {{
+        background: radial-gradient(circle at 50% 0%, #0a192f 0%, #030712 75%);
+        color: #e0f2fe;
+        font-family: 'Segoe UI', 'Consolas', monospace;
+    }}
+    h1, h2, h3, h4 {{ color: #7dd3fc !important; letter-spacing: 0.5px; text-shadow: 0 0 10px rgba(56, 189, 248, 0.35); }}
+    hr {{ border-color: rgba(56, 189, 248, 0.25) !important; }}
+    {DARK_WIDGET_FIX}
+
+    .hud-card {{
+        background: linear-gradient(180deg, rgba(8, 25, 48, 0.92) 0%, rgba(4, 13, 26, 0.96) 100%);
+        border: 1.5px solid #0284c7;
+        clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+        padding: 14px 15px 11px 15px;
         margin-bottom: 14px;
-        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+        box-shadow: inset 0 0 18px rgba(14, 165, 233, 0.16), 0 6px 18px rgba(0, 0, 0, 0.55);
         position: relative;
-        overflow: hidden;
-    }
-    .war-room-title {
-        font-size: 1.25em;
-        font-weight: 800;
-        color: #ffffff;
+    }}
+    .hud-top {{
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid rgba(56, 189, 248, 0.25);
+        padding-bottom: 6px;
         margin-bottom: 10px;
-        letter-spacing: 0.4px;
-    }
-    /* 左右雙欄：左側數值、右側趨勢圖 */
-    .war-body {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 12px;
-        margin-bottom: 12px;
-    }
-    .war-left {
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-        min-width: 125px;
-    }
-    .war-line {
-        font-size: 0.92em;
-        color: #94a3b8;
-        font-weight: 500;
-        white-space: nowrap;
-    }
-    .war-line b {
-        color: #f8fafc;
+    }}
+    .hud-room {{
+        font-size: 1.2em;
+        font-weight: 800;
+        color: #38bdf8;
+        letter-spacing: 0.8px;
+    }}
+    .hud-tag {{
+        font-size: 0.68em;
         font-weight: 700;
-        font-size: 1.05em;
-        margin-left: 3px;
-    }
-    .war-right {
-        flex: 1;
-        display: flex;
-        justify-content: flex-end;
-        align-items: center;
-        height: 46px;
-    }
-    .war-footer {
+        padding: 2px 7px;
+        border: 1px solid currentColor;
+        border-radius: 3px;
+        letter-spacing: 0.6px;
+    }}
+    .hud-grid {{
         display: flex;
         justify-content: space-between;
-        font-size: 0.72em;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 8px;
+    }}
+    .hud-box {{
+        flex: 1;
+        background: rgba(2, 132, 199, 0.08);
+        border: 1px solid rgba(56, 189, 248, 0.22);
+        border-radius: 4px;
+        padding: 7px 9px;
+    }}
+    .hud-lbl {{
+        font-size: 0.68em;
+        color: #7dd3fc;
+        letter-spacing: 0.5px;
+    }}
+    .hud-num {{
+        font-size: 1.35em;
+        font-weight: 800;
+        color: #34d399;
+        text-shadow: 0 0 8px rgba(52, 211, 153, 0.35);
+        margin-top: 1px;
+    }}
+    .hud-bars {{
+        display: flex;
+        gap: 3px;
+        margin-top: 5px;
+        height: 7px;
+        align-items: flex-end;
+    }}
+    .hud-seg {{
+        flex: 1;
+        height: 100%;
+        background: rgba(148, 163, 184, 0.2);
+        border-radius: 1px;
+    }}
+    .hud-foot {{
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.7em;
         color: #64748b;
-        border-top: 1px solid rgba(255, 255, 255, 0.06);
-        padding-top: 7px;
-    }
+        border-top: 1px dashed rgba(56, 189, 248, 0.2);
+        padding-top: 5px;
+    }}
 
-    /* 狀態光暈變化 */
-    .war-green {
-        border-top-color: #2dd4bf;
-        box-shadow: inset 0 12px 24px -12px rgba(45, 212, 191, 0.25), 0 6px 16px rgba(0, 0, 0, 0.4);
-    }
-    .war-yellow {
-        border-top-color: #f59e0b;
-        background: linear-gradient(160deg, #241e16 0%, #0f1623 100%);
-        box-shadow: inset 0 12px 24px -12px rgba(245, 158, 11, 0.3), 0 6px 16px rgba(0, 0, 0, 0.4);
-    }
-    .war-yellow .war-line b { color: #fbbf24; }
+    /* 狀態配色 */
+    .hud-green .hud-tag {{ color: #34d399; }}
+    .hud-green .hud-seg.on {{ background: #34d399; box-shadow: 0 0 5px #34d399; }}
 
-    .war-red {
-        border-top-color: #f43f5e;
-        background: linear-gradient(160deg, #28151d 0%, #0f1623 100%);
-        box-shadow: inset 0 12px 24px -12px rgba(244, 63, 94, 0.35), 0 6px 16px rgba(0, 0, 0, 0.45);
-    }
-    .war-red .war-line b { color: #fb7185; }
+    .hud-yellow {{ border-color: #eab308; box-shadow: inset 0 0 18px rgba(234, 179, 8, 0.22); }}
+    .hud-yellow .hud-tag {{ color: #facc15; }}
+    .hud-yellow .hud-num {{ color: #facc15; text-shadow: 0 0 8px rgba(250, 204, 21, 0.4); }}
+    .hud-yellow .hud-seg.on {{ background: #facc15; box-shadow: 0 0 5px #facc15; }}
 
-    .war-offline {
-        border-top-color: #475569;
-        opacity: 0.7;
-    }
+    .hud-red {{ border-color: #f43f5e; box-shadow: inset 0 0 22px rgba(244, 63, 94, 0.32); }}
+    .hud-red .hud-tag {{ color: #fb7185; }}
+    .hud-red .hud-num {{ color: #fb7185; text-shadow: 0 0 10px rgba(251, 113, 133, 0.5); }}
+    .hud-red .hud-seg.on {{ background: #fb7185; box-shadow: 0 0 6px #fb7185; }}
+
+    .hud-offline {{ border-color: #475569; opacity: 0.72; }}
+    .hud-offline .hud-tag {{ color: #94a3b8; }}
+    .hud-offline .hud-num {{ color: #94a3b8; text-shadow: none; }}
 </style>
 """
 
 # ------------------------------------------
-# 風格 B：清爽淺色卡片 (1:1 還原設計稿 2)
+# 新設計稿 2：活潑彩色 Bento 格
 # ------------------------------------------
+css_bento_playful = """
+<style>
+    .stApp {
+        background: linear-gradient(135deg, #f0f9ff 0%, #fefce8 50%, #fdf2f8 100%);
+        color: #1e293b;
+    }
+    h1, h2, h3 { color: #0f172a !important; }
+    .bento-card {
+        background: #ffffff;
+        border-radius: 22px;
+        border: 2px solid #f1f5f9;
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+        overflow: hidden;
+        margin-bottom: 16px;
+        transition: transform 0.18s ease;
+    }
+    .bento-banner {
+        padding: 9px 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-weight: 800;
+        font-size: 1.12em;
+    }
+    .bento-pill {
+        background: rgba(255, 255, 255, 0.85);
+        color: #0f172a;
+        font-size: 0.72em;
+        font-weight: 700;
+        padding: 2px 10px;
+        border-radius: 999px;
+    }
+    .bento-body {
+        padding: 13px 16px 10px 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+    }
+    .bento-item { flex: 1; }
+    .bento-lbl { font-size: 0.78em; font-weight: 700; color: #64748b; }
+    .bento-val { font-size: 1.5em; font-weight: 900; line-height: 1.15; margin-top: 2px; }
+    .bento-foot {
+        padding: 6px 16px 11px 16px;
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.72em;
+        color: #94a3b8;
+        font-weight: 600;
+    }
+
+    /* 活潑色彩配置 */
+    .bento-green .bento-banner { background: linear-gradient(90deg, #a7f3d0 0%, #6ee7b7 100%); color: #064e3b; }
+    .bento-green .bento-val-t { color: #f59e0b; }
+    .bento-green .bento-val-h { color: #10b981; }
+
+    .bento-yellow { border-color: #fde68a; }
+    .bento-yellow .bento-banner { background: linear-gradient(90deg, #fde68a 0%, #fed7aa 100%); color: #78350f; }
+    .bento-yellow .bento-val-t { color: #ea580c; }
+    .bento-yellow .bento-val-h { color: #d97706; }
+
+    .bento-red { border-color: #fecdd3; }
+    .bento-red .bento-banner { background: linear-gradient(90deg, #fecdd3 0%, #fda4af 100%); color: #881337; }
+    .bento-red .bento-val-t { color: #e11d48; }
+    .bento-red .bento-val-h { color: #be123c; }
+
+    .bento-offline .bento-banner { background: #e2e8f0; color: #475569; }
+    .bento-offline .bento-val-t, .bento-offline .bento-val-h { color: #94a3b8; }
+</style>
+"""
+
+# ------------------------------------------
+# 新設計稿 3：酷炫高對比霓虹風
+# ------------------------------------------
+css_neon_highcontrast = f"""
+<style>
+    .stApp {{
+        background-color: #050508;
+        color: #f8fafc;
+        font-family: 'Consolas', 'Segoe UI', sans-serif;
+    }}
+    h1, h2, h3 {{ color: #f8fafc !important; }}
+    hr {{ border-color: #1e1b4b !important; }}
+    {DARK_WIDGET_FIX}
+
+    .neon-card {{
+        background: #090910;
+        border: 2px solid #22d3ee;
+        border-radius: 12px;
+        padding: 13px 15px 10px 15px;
+        margin-bottom: 14px;
+        box-shadow: 0 0 14px rgba(34, 211, 238, 0.25), inset 0 0 12px rgba(34, 211, 238, 0.08);
+    }}
+    .neon-head {{
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+    }}
+    .neon-room {{
+        font-size: 1.25em;
+        font-weight: 900;
+        color: #ffffff;
+        letter-spacing: 0.6px;
+    }}
+    .neon-badge {{
+        font-size: 0.7em;
+        font-weight: 800;
+        padding: 2px 8px;
+        border-radius: 4px;
+        background: rgba(34, 211, 238, 0.15);
+        color: #22d3ee;
+        border: 1px solid #22d3ee;
+    }}
+    .neon-row {{
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 8px;
+    }}
+    .neon-box {{
+        flex: 1;
+        background: #0f0f1a;
+        border-radius: 8px;
+        padding: 8px 10px;
+        border-left: 3px solid #a3e635;
+    }}
+    .neon-box.hum {{ border-left-color: #e879f9; }}
+    .neon-lbl {{ font-size: 0.68em; font-weight: 700; color: #94a3b8; }}
+    .neon-val-t {{ font-size: 1.35em; font-weight: 900; color: #a3e635; text-shadow: 0 0 8px rgba(163, 230, 53, 0.45); }}
+    .neon-val-h {{ font-size: 1.35em; font-weight: 900; color: #e879f9; text-shadow: 0 0 8px rgba(232, 121, 249, 0.45); }}
+    .neon-foot {{
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.7em;
+        color: #64748b;
+        border-top: 1px solid #1e1e2e;
+        padding-top: 6px;
+    }}
+
+    /* 狀態高對比變化 */
+    .neon-yellow {{
+        border-color: #facc15;
+        box-shadow: 0 0 16px rgba(250, 204, 21, 0.35), inset 0 0 12px rgba(250, 204, 21, 0.12);
+    }}
+    .neon-yellow .neon-badge {{ color: #facc15; border-color: #facc15; background: rgba(250, 204, 21, 0.15); }}
+    .neon-yellow .neon-val-t {{ color: #facc15; text-shadow: 0 0 10px rgba(250, 204, 21, 0.5); }}
+
+    .neon-red {{
+        border-color: #ff2a85;
+        box-shadow: 0 0 20px rgba(255, 42, 133, 0.55), inset 0 0 14px rgba(255, 42, 133, 0.18);
+    }}
+    .neon-red .neon-badge {{ color: #ff2a85; border-color: #ff2a85; background: rgba(255, 42, 133, 0.2); }}
+    .neon-red .neon-val-t, .neon-red .neon-val-h {{ color: #ff2a85; text-shadow: 0 0 10px rgba(255, 42, 133, 0.6); }}
+
+    .neon-offline {{ border-color: #475569; box-shadow: none; opacity: 0.7; }}
+    .neon-offline .neon-badge {{ color: #94a3b8; border-color: #475569; background: transparent; }}
+</style>
+"""
+
+# ------------------------------------------
+# 既有風格 CSS
+# ------------------------------------------
+css_dark_warroom = f"""
+<style>
+    .stApp {{ background-color: #0b101b; color: #f8fafc; }}
+    h1, h2, h3, h4, h5, h6 {{ color: #f8fafc !important; }}
+    hr {{ border-color: #1e293b !important; }}
+    {DARK_WIDGET_FIX}
+    .war-card {{
+        background: linear-gradient(160deg, #161f30 0%, #0f1623 100%);
+        border: 1px solid #1e293b; border-top: 2px solid #2dd4bf; border-radius: 10px;
+        padding: 15px 16px 12px 16px; margin-bottom: 14px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45); position: relative; overflow: hidden;
+    }}
+    .war-room-title {{ font-size: 1.25em; font-weight: 800; color: #ffffff; margin-bottom: 10px; letter-spacing: 0.4px; }}
+    .war-body {{ display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }}
+    .war-left {{ display: flex; flex-direction: column; gap: 6px; min-width: 125px; }}
+    .war-line {{ font-size: 0.92em; color: #94a3b8; font-weight: 500; white-space: nowrap; }}
+    .war-line b {{ color: #f8fafc; font-weight: 700; font-size: 1.05em; margin-left: 3px; }}
+    .war-right {{ flex: 1; display: flex; justify-content: flex-end; align-items: center; height: 46px; }}
+    .war-footer {{ display: flex; justify-content: space-between; font-size: 0.72em; color: #64748b; border-top: 1px solid rgba(255, 255, 255, 0.06); padding-top: 7px; }}
+    .war-green {{ border-top-color: #2dd4bf; box-shadow: inset 0 12px 24px -12px rgba(45, 212, 191, 0.25), 0 6px 16px rgba(0, 0, 0, 0.4); }}
+    .war-yellow {{ border-top-color: #f59e0b; background: linear-gradient(160deg, #241e16 0%, #0f1623 100%); }}
+    .war-yellow .war-line b {{ color: #fbbf24; }}
+    .war-red {{ border-top-color: #f43f5e; background: linear-gradient(160deg, #28151d 0%, #0f1623 100%); }}
+    .war-red .war-line b {{ color: #fb7185; }}
+    .war-offline {{ border-top-color: #475569; opacity: 0.7; }}
+</style>
+"""
+
 css_clean_light = """
 <style>
     .stApp { background-color: #f5f7f9; color: #1e293b; }
     h1, h2, h3 { color: #0f172a !important; }
-    .clean-card {
-        background-color: #ffffff;
-        border: 1px solid #eef2f6;
-        border-radius: 14px;
-        padding: 16px 18px 13px 18px;
-        margin-bottom: 14px;
-        box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
-    }
-    .clean-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 12px;
-    }
-    .clean-room {
-        font-size: 1.3em;
-        font-weight: 800;
-        color: #0f172a;
-        letter-spacing: -0.3px;
-    }
-    .clean-badge {
-        font-size: 0.75em;
-        font-weight: 600;
-        padding: 3px 10px;
-        border-radius: 999px;
-    }
-    /* 橫向三欄：溫度、濕度、迷你走勢/變化 */
-    .clean-body {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-end;
-        gap: 8px;
-        margin-bottom: 12px;
-    }
-    .clean-metric {
-        display: flex;
-        flex-direction: column;
-    }
-    .clean-label {
-        font-size: 0.78em;
-        color: #64748b;
-        margin-bottom: 3px;
-        font-weight: 500;
-    }
-    .clean-val {
-        font-size: 1.45em;
-        font-weight: 700;
-        color: #0f172a;
-        line-height: 1.1;
-        letter-spacing: -0.5px;
-    }
-    .clean-trend {
-        display: flex;
-        align-items: center;
-        justify-content: flex-end;
-        min-width: 64px;
-        height: 28px;
-    }
-    .clean-footer {
-        display: flex;
-        justify-content: space-between;
-        font-size: 0.73em;
-        color: #94a3b8;
-        padding-top: 6px;
-    }
-
-    /* 狀態膠囊與微背景色 */
+    .clean-card { background-color: #ffffff; border: 1px solid #eef2f6; border-radius: 14px; padding: 16px 18px 13px 18px; margin-bottom: 14px; box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04); }
+    .clean-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .clean-room { font-size: 1.3em; font-weight: 800; color: #0f172a; letter-spacing: -0.3px; }
+    .clean-badge { font-size: 0.75em; font-weight: 600; padding: 3px 10px; border-radius: 999px; }
+    .clean-body { display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; margin-bottom: 12px; }
+    .clean-metric { display: flex; flex-direction: column; }
+    .clean-label { font-size: 0.78em; color: #64748b; margin-bottom: 3px; font-weight: 500; }
+    .clean-val { font-size: 1.45em; font-weight: 700; color: #0f172a; line-height: 1.1; letter-spacing: -0.5px; }
+    .clean-trend { display: flex; align-items: center; justify-content: flex-end; min-width: 64px; height: 28px; }
+    .clean-footer { display: flex; justify-content: space-between; font-size: 0.73em; color: #94a3b8; padding-top: 6px; }
     .clean-green .clean-badge { background-color: #dcfce7; color: #166534; }
-
     .clean-yellow { background-color: #fefce8; border-color: #fef08a; }
     .clean-yellow .clean-badge { background-color: #fef08a; color: #854d0e; }
-
     .clean-red { background-color: #fef2f2; border-color: #fecaca; }
     .clean-red .clean-badge { background-color: #fee2e2; color: #991b1b; }
-
     .clean-offline { background-color: #f8fafc; opacity: 0.75; }
     .clean-offline .clean-badge { background-color: #e2e8f0; color: #475569; }
 </style>
@@ -304,20 +452,21 @@ css_classic = """
 </style>
 """
 
-css_modern = """
+css_modern = f"""
 <style>
-    .stApp { background-color: #121420; color: white; }
-    h1, h2, h3, h4, h5, h6, span { color: #e2e8f0 !important; }
-    .tech-card { background: linear-gradient(145deg, #2A2D43, #1e2030); border-radius: 10px; padding: 12px; margin-bottom: 12px; box-shadow: 0 6px 12px rgba(0,0,0,0.3); border: 1px solid #3b3f5c; }
-    .tech-header { display: flex; justify-content: space-between; border-bottom: 1px solid #4b5070; padding-bottom: 6px; margin-bottom: 10px; }
-    .tech-room { font-size: 1.25em; font-weight: bold; }
-    .gauges-container { display: flex; justify-content: space-around; margin-bottom: 5px;}
-    .gauge-wrapper { display: flex; flex-direction: column; align-items: center; }
-    .gauge-ring { width: 70px; height: 70px; border-radius: 50%; display: flex; justify-content: center; align-items: center; background: #1e2030; border: 4px solid #4b5070; }
-    .gauge-val { font-size: 1.1em; font-weight: bold; }
-    .status-green .gauge-ring { border-color: #00d2ff; box-shadow: 0 0 10px rgba(0,210,255,0.3); }
-    .status-yellow .gauge-ring { border-color: #f6ad55; box-shadow: 0 0 10px rgba(246,173,85,0.4); }
-    .status-red .gauge-ring { border-color: #fc8181; box-shadow: 0 0 10px rgba(252,129,129,0.5); }
+    .stApp {{ background-color: #121420; color: white; }}
+    h1, h2, h3, h4, h5, h6, span {{ color: #e2e8f0 !important; }}
+    {DARK_WIDGET_FIX}
+    .tech-card {{ background: linear-gradient(145deg, #2A2D43, #1e2030); border-radius: 10px; padding: 12px; margin-bottom: 12px; box-shadow: 0 6px 12px rgba(0,0,0,0.3); border: 1px solid #3b3f5c; }}
+    .tech-header {{ display: flex; justify-content: space-between; border-bottom: 1px solid #4b5070; padding-bottom: 6px; margin-bottom: 10px; }}
+    .tech-room {{ font-size: 1.25em; font-weight: bold; }}
+    .gauges-container {{ display: flex; justify-content: space-around; margin-bottom: 5px;}}
+    .gauge-wrapper {{ display: flex; flex-direction: column; align-items: center; }}
+    .gauge-ring {{ width: 70px; height: 70px; border-radius: 50%; display: flex; justify-content: center; align-items: center; background: #1e2030; border: 4px solid #4b5070; }}
+    .gauge-val {{ font-size: 1.1em; font-weight: bold; }}
+    .status-green .gauge-ring {{ border-color: #00d2ff; box-shadow: 0 0 10px rgba(0,210,255,0.3); }}
+    .status-yellow .gauge-ring {{ border-color: #f6ad55; box-shadow: 0 0 10px rgba(246,173,85,0.4); }}
+    .status-red .gauge-ring {{ border-color: #fc8181; box-shadow: 0 0 10px rgba(252,129,129,0.5); }}
 </style>
 """
 
@@ -352,33 +501,34 @@ css_minimal = """
 </style>
 """
 
-css_cyberpunk = """
+css_cyberpunk = f"""
 <style>
-    .stApp { background-color: #010103; color: #0ff; font-family: 'Courier New', Courier, monospace; }
-    h1, h2, h3 { color: #0ff !important; text-shadow: 0 0 5px #0ff; }
-    .cyber-card { background: #010103; border: 2px solid #0ff; border-radius: 8px; padding: 15px; margin-bottom: 15px; position: relative; }
-    .cyber-header { font-size: 1.4em; font-weight: bold; display: flex; justify-content: space-between; margin-bottom: 10px; padding-bottom: 5px; border-bottom: 1px dashed; }
-    .cyber-data-container { display: flex; justify-content: space-around; align-items: center; margin: 15px 0; }
-    .cyber-data { font-size: 1.1em; text-align: center; }
-    .cyber-val { font-size: 2.2em; font-weight: bold; display: block; margin-top: 5px; }
-    .cyber-warn-badge { display: none; color: #fff; padding: 2px 6px; font-size: 0.6em; border-radius: 3px; animation: blink 0.5s infinite;}
-    .cyber-green { border-color: #0ff; box-shadow: 0 0 10px rgba(0,255,255,0.3); }
-    .cyber-green .cyber-header { color: #0ff; border-bottom-color: #0ff; text-shadow: 0 0 5px #0ff; }
-    .cyber-green .cyber-data { color: #0ff; text-shadow: 0 0 5px #0ff; }
-    .cyber-green .cyber-val { color: #0f0; text-shadow: 0 0 8px #0f0; }
-    .cyber-yellow { border-color: #ff0; box-shadow: 0 0 10px rgba(255,255,0,0.4); }
-    .cyber-yellow .cyber-header { color: #ff0; border-bottom-color: #ff0; text-shadow: 0 0 5px #ff0; }
-    .cyber-yellow .cyber-data { color: #e6a817; text-shadow: 0 0 5px #e6a817; }
-    .cyber-yellow .cyber-val { color: #ff0; text-shadow: 0 0 8px #ff0; }
-    .cyber-yellow .cyber-warn-badge { display: inline-block; background: #e6a817; }
-    .cyber-red { border-color: #f00; box-shadow: 0 0 15px rgba(255,0,0,0.6); animation: glitch-border 0.5s infinite; }
-    .cyber-red .cyber-header { color: #f00; border-bottom-color: #f00; text-shadow: 2px 0 #0ff, -2px 0 #f00; animation: glitch-text 0.3s infinite; }
-    .cyber-red .cyber-data { color: #f00; text-shadow: 0 0 5px #f00; }
-    .cyber-red .cyber-val { color: #f00; text-shadow: 0 0 8px #f00; }
-    .cyber-red .cyber-warn-badge { display: inline-block; background: #f00; }
-    @keyframes glitch-border { 0%, 100% { opacity: 1; transform: translateX(0); } 50% { opacity: 0.8; transform: translateX(1px); } }
-    @keyframes glitch-text { 0%, 100% { transform: skew(0deg); } 50% { transform: skew(-5deg); } }
-    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+    .stApp {{ background-color: #010103; color: #0ff; font-family: 'Courier New', Courier, monospace; }}
+    h1, h2, h3 {{ color: #0ff !important; text-shadow: 0 0 5px #0ff; }}
+    {DARK_WIDGET_FIX}
+    .cyber-card {{ background: #010103; border: 2px solid #0ff; border-radius: 8px; padding: 15px; margin-bottom: 15px; position: relative; }}
+    .cyber-header {{ font-size: 1.4em; font-weight: bold; display: flex; justify-content: space-between; margin-bottom: 10px; padding-bottom: 5px; border-bottom: 1px dashed; }}
+    .cyber-data-container {{ display: flex; justify-content: space-around; align-items: center; margin: 15px 0; }}
+    .cyber-data {{ font-size: 1.1em; text-align: center; }}
+    .cyber-val {{ font-size: 2.2em; font-weight: bold; display: block; margin-top: 5px; }}
+    .cyber-warn-badge {{ display: none; color: #fff; padding: 2px 6px; font-size: 0.6em; border-radius: 3px; animation: blink 0.5s infinite;}}
+    .cyber-green {{ border-color: #0ff; box-shadow: 0 0 10px rgba(0,255,255,0.3); }}
+    .cyber-green .cyber-header {{ color: #0ff; border-bottom-color: #0ff; text-shadow: 0 0 5px #0ff; }}
+    .cyber-green .cyber-data {{ color: #0ff; text-shadow: 0 0 5px #0ff; }}
+    .cyber-green .cyber-val {{ color: #0f0; text-shadow: 0 0 8px #0f0; }}
+    .cyber-yellow {{ border-color: #ff0; box-shadow: 0 0 10px rgba(255,255,0,0.4); }}
+    .cyber-yellow .cyber-header {{ color: #ff0; border-bottom-color: #ff0; text-shadow: 0 0 5px #ff0; }}
+    .cyber-yellow .cyber-data {{ color: #e6a817; text-shadow: 0 0 5px #e6a817; }}
+    .cyber-yellow .cyber-val {{ color: #ff0; text-shadow: 0 0 8px #ff0; }}
+    .cyber-yellow .cyber-warn-badge {{ display: inline-block; background: #e6a817; }}
+    .cyber-red {{ border-color: #f00; box-shadow: 0 0 15px rgba(255,0,0,0.6); animation: glitch-border 0.5s infinite; }}
+    .cyber-red .cyber-header {{ color: #f00; border-bottom-color: #f00; text-shadow: 2px 0 #0ff, -2px 0 #f00; animation: glitch-text 0.3s infinite; }}
+    .cyber-red .cyber-data {{ color: #f00; text-shadow: 0 0 5px #f00; }}
+    .cyber-red .cyber-val {{ color: #f00; text-shadow: 0 0 8px #f00; }}
+    .cyber-red .cyber-warn-badge {{ display: inline-block; background: #f00; }}
+    @keyframes glitch-border {{ 0%, 100% {{ opacity: 1; transform: translateX(0); }} 50% {{ opacity: 0.8; transform: translateX(1px); }} }}
+    @keyframes glitch-text {{ 0%, 100% {{ transform: skew(0deg); }} 50% {{ transform: skew(-5deg); }} }}
+    @keyframes blink {{ 0%, 100% {{ opacity: 1; }} 50% {{ opacity: 0; }} }}
 </style>
 """
 
@@ -428,7 +578,10 @@ css_ringpulse = """
 </style>
 """
 
-if style_choice == "深色工業戰情室": st.markdown(css_dark_warroom, unsafe_allow_html=True)
+if style_choice == "未來 HUD 科技感": st.markdown(css_hud_scifi, unsafe_allow_html=True)
+elif style_choice == "活潑彩色 Bento": st.markdown(css_bento_playful, unsafe_allow_html=True)
+elif style_choice == "酷炫高對比霓虹": st.markdown(css_neon_highcontrast, unsafe_allow_html=True)
+elif style_choice == "深色工業戰情室": st.markdown(css_dark_warroom, unsafe_allow_html=True)
 elif style_choice == "清爽淺色卡片": st.markdown(css_clean_light, unsafe_allow_html=True)
 elif style_choice == "經典簡約卡片": st.markdown(css_classic, unsafe_allow_html=True)
 elif style_choice == "科技儀表板 (深色)": st.markdown(css_modern, unsafe_allow_html=True)
@@ -439,7 +592,7 @@ elif style_choice == "玻璃擬物 (液體波紋)": st.markdown(css_glassmorphis
 elif style_choice == "極簡光環 (脈動警報)": st.markdown(css_ringpulse, unsafe_allow_html=True)
 
 # ==========================================
-# 3. 資料獲取與歷史走勢抽取 (LIMIT 200 支援走勢圖)
+# 3. 資料獲取與歷史走勢抽取
 # ==========================================
 SHEET_ID = "17msOHAvXZ9iND5fMJVUd7n3C_TFXD-uTFH4rvVLwJ7k".strip()
 GID = "0"
@@ -464,7 +617,6 @@ def get_latest_data():
         data_dict = {}
         for chamber_id, group in df.groupby('Chamber', sort=False):
             latest_row = group.iloc[0]
-            # 抽取最近 10 筆溫度序列（反轉成時間由舊到新）用於畫真實走勢曲線
             temp_series = pd.to_numeric(group['溫度'], errors='coerce').dropna().head(10).tolist()[::-1]
             data_dict[chamber_id] = {
                 "temp": latest_row['溫度'],
@@ -488,10 +640,8 @@ def get_status_color(temp, humi):
         return "yellow"
     except: return "offline"
 
-# 動態生成平滑 SVG 折線走勢圖（帶下方漸層光暈）
 def build_sparkline_svg(values, stroke_color, uid, width=105, height=40):
     if not values or len(values) < 2:
-        # 資料不足 2 筆時顯示微發光水平基準線
         return (
             f'<svg width="{width}" height="{height}" viewBox="0 0 {width} {height}">'
             f'<line x1="4" y1="{height//2}" x2="{width-4}" y2="{height//2}" '
@@ -529,6 +679,10 @@ def build_sparkline_svg(values, stroke_color, uid, width=105, height=40):
         f'</svg>'
     )
 
+def build_hud_segments(pct, total_segs=8):
+    lit = max(0, min(total_segs, round((pct / 100.0) * total_segs)))
+    return "".join(f'<div class="hud-seg {"on" if i < lit else ""}"></div>' for i in range(total_segs))
+
 # ==========================================
 # 4. 介面渲染函數
 # ==========================================
@@ -554,48 +708,71 @@ def render_card(chamber_id, data_dict):
 
     meta_info = f"{m_type} · {ip_addr}"
 
-    # 1. 深色工業戰情室 (1:1 還原設計稿)
-    if style_choice == "深色工業戰情室":
-        stroke_map = {
-            "green": "#2dd4bf",
-            "yellow": "#f59e0b",
-            "red": "#f43f5e",
-            "offline": "#64748b"
-        }
+    # 1. 未來 HUD 科技感
+    if style_choice == "未來 HUD 科技感":
+        tag_map = {"green": "ONLINE · SAFE", "yellow": "WARN · DRIFT", "red": "ALERT · HIGH", "offline": "OFFLINE"}
+        t_segs = build_hud_segments(temp_pct)
+        h_segs = build_hud_segments(humi_pct)
+        return (
+            f'<div class="hud-card hud-{status}">'
+            f'<div class="hud-top"><span class="hud-room">{chamber_id}</span><span class="hud-tag">{tag_map.get(status, "OFFLINE")}</span></div>'
+            f'<div class="hud-grid">'
+            f'<div class="hud-box"><div class="hud-lbl">TEMP</div><div class="hud-num">{temp_disp}</div><div class="hud-bars">{t_segs}</div></div>'
+            f'<div class="hud-box"><div class="hud-lbl">HUMIDITY</div><div class="hud-num">{humi_disp}</div><div class="hud-bars">{h_segs}</div></div>'
+            f'</div>'
+            f'<div class="hud-foot"><span>{meta_info}</span><span>{time_disp}</span></div>'
+            f'</div>'
+        )
+
+    # 2. 活潑彩色 Bento 格
+    elif style_choice == "活潑彩色 Bento":
+        pill_map = {"green": "舒適正常 ✨", "yellow": "留意微調 ⚡", "red": "溫度偏高 🚨", "offline": "離線中 💤"}
+        return (
+            f'<div class="bento-card bento-{status}">'
+            f'<div class="bento-banner"><span>{chamber_id}</span><span class="bento-pill">{pill_map.get(status, "離線中")}</span></div>'
+            f'<div class="bento-body">'
+            f'<div class="bento-item"><div class="bento-lbl">☀️ 溫度</div><div class="bento-val bento-val-t">{temp_disp}</div></div>'
+            f'<div class="bento-item"><div class="bento-lbl">💧 濕度</div><div class="bento-val bento-val-h">{humi_disp}</div></div>'
+            f'</div>'
+            f'<div class="bento-foot"><span>{meta_info}</span><span>{time_disp}</span></div>'
+            f'</div>'
+        )
+
+    # 3. 酷炫高對比霓虹風
+    elif style_choice == "酷炫高對比霓虹":
+        badge_map = {"green": "STABLE", "yellow": "WARNING", "red": "CRITICAL", "offline": "NO SIGNAL"}
+        return (
+            f'<div class="neon-card neon-{status}">'
+            f'<div class="neon-head"><span class="neon-room">{chamber_id}</span><span class="neon-badge">{badge_map.get(status, "OFFLINE")}</span></div>'
+            f'<div class="neon-row">'
+            f'<div class="neon-box"><div class="neon-lbl">TEMPERATURE</div><div class="neon-val-t">{temp_disp}</div></div>'
+            f'<div class="neon-box hum"><div class="neon-lbl">HUMIDITY</div><div class="neon-val-h">{humi_disp}</div></div>'
+            f'</div>'
+            f'<div class="neon-foot"><span>{meta_info}</span><span>{time_disp}</span></div>'
+            f'</div>'
+        )
+
+    elif style_choice == "深色工業戰情室":
+        stroke_map = {"green": "#2dd4bf", "yellow": "#f59e0b", "red": "#f43f5e", "offline": "#64748b"}
         svg_chart = build_sparkline_svg(history, stroke_map.get(status, "#2dd4bf"), f"war_{chamber_id}", width=105, height=42)
         return (
             f'<div class="war-card war-{status}">'
             f'<div class="war-room-title">{chamber_id}</div>'
             f'<div class="war-body">'
-            f'<div class="war-left">'
-            f'<div class="war-line">Temp: <b>{temp_disp}</b></div>'
-            f'<div class="war-line">Humidity: <b>{humi_disp}</b></div>'
-            f'</div>'
+            f'<div class="war-left"><div class="war-line">Temp: <b>{temp_disp}</b></div><div class="war-line">Humidity: <b>{humi_disp}</b></div></div>'
             f'<div class="war-right">{svg_chart}</div>'
             f'</div>'
             f'<div class="war-footer"><span>{meta_info}</span><span>{time_disp}</span></div>'
             f'</div>'
         )
 
-    # 2. 清爽淺色卡片 (1:1 還原設計稿)
     elif style_choice == "清爽淺色卡片":
-        badge_map = {
-            "green": "Normal",
-            "yellow": "Attention Required",
-            "red": "Alarm",
-            "offline": "Offline"
-        }
-        stroke_map = {
-            "green": "#10b981",
-            "yellow": "#d97706",
-            "red": "#dc2626",
-            "offline": "#94a3b8"
-        }
-        badge_text = badge_map.get(status, "Offline")
+        badge_map = {"green": "Normal", "yellow": "Attention Required", "red": "Alarm", "offline": "Offline"}
+        stroke_map = {"green": "#10b981", "yellow": "#d97706", "red": "#dc2626", "offline": "#94a3b8"}
         svg_mini = build_sparkline_svg(history, stroke_map.get(status, "#10b981"), f"clean_{chamber_id}", width=62, height=26)
         return (
             f'<div class="clean-card clean-{status}">'
-            f'<div class="clean-header"><span class="clean-room">{chamber_id}</span><span class="clean-badge">{badge_text}</span></div>'
+            f'<div class="clean-header"><span class="clean-room">{chamber_id}</span><span class="clean-badge">{badge_map.get(status, "Offline")}</span></div>'
             f'<div class="clean-body">'
             f'<div class="clean-metric"><div class="clean-label">Temp</div><div class="clean-val">{temp_disp}</div></div>'
             f'<div class="clean-metric"><div class="clean-label">Humidity</div><div class="clean-val">{humi_disp}</div></div>'
