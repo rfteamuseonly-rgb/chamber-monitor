@@ -105,6 +105,33 @@ css_dark_warroom = """
     .stApp { background-color: #0b1120; color: #f1f5f9; }
     h1, h2, h3, h4, h5, h6 { color: #f8fafc !important; }
     hr { border-color: #1e293b !important; }
+
+    /* 修正 Expander 與表單元件在深色模式下的文字與背景對比 */
+    [data-testid="stExpander"] {
+        background-color: #0f172a !important;
+        border: 1px solid #1e293b !important;
+        border-radius: 10px !important;
+    }
+    [data-testid="stExpander"] summary,
+    [data-testid="stExpander"] summary span,
+    [data-testid="stExpander"] label,
+    [data-testid="stExpander"] [data-testid="stMarkdownContainer"] p,
+    [data-testid="stWidgetLabel"] label,
+    [data-testid="stWidgetLabel"] p {
+        color: #e2e8f0 !important;
+    }
+    [data-testid="stRadio"] div[role="radiogroup"] label div[data-testid="stMarkdownContainer"] p {
+        color: #cbd5e1 !important;
+    }
+    [data-baseweb="select"] > div {
+        background-color: #162032 !important;
+        color: #f8fafc !important;
+        border-color: #334155 !important;
+    }
+    [data-baseweb="select"] input {
+        color: #f8fafc !important;
+    }
+
     .war-card {
         background: linear-gradient(180deg, #162032 0%, #0f172a 100%);
         border: 1px solid #1e293b;
