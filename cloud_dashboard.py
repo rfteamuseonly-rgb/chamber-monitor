@@ -24,7 +24,7 @@ Chambers = {
 all_floors = list(Chambers.keys())
 
 STYLE_OPTIONS = [
-    "活潑彩色 Bento", "未來 HUD 科技感", "酷炫高對比霓虹",
+    "未來 HUD 科技感", "活潑彩色 Bento", "酷炫高對比霓虹",
     "經典簡約卡片", "科技儀表板 (深色)", "新擬態風格 (柔和)",
     "極簡進度條 (直觀)", "賽博龐克 (霓虹科幻)", "玻璃擬物 (液體波紋)",
     "極簡光環 (脈動警報)"
@@ -33,9 +33,9 @@ STYLE_OPTIONS = [
 if "style" in st.query_params:
     init_style = st.query_params["style"]
     if init_style not in STYLE_OPTIONS:
-        init_style = "活潑彩色 Bento"
+        init_style = "未來 HUD 科技感"
 else:
-    init_style = "活潑彩色 Bento"
+    init_style = "未來 HUD 科技感"
 
 if "floors" in st.query_params:
     init_floors = st.query_params.get_all("floors")
@@ -73,257 +73,345 @@ if "style" not in st.query_params or "floors" not in st.query_params:
 st.markdown("<hr style='margin-top: 5px; margin-bottom: 15px;'>", unsafe_allow_html=True)
 
 # ==========================================
-# 2. CSS 樣式定義 (1:1 對齊三張參考截圖)
+# 2. CSS 樣式定義 (貼近三款設計稿視覺語彙)
 # ==========================================
 st.markdown("""
 <style>
     #MainMenu {visibility: hidden;} footer {visibility: hidden;} header {visibility: hidden;}
     .block-container { padding-top: 1.5rem !important; padding-bottom: 1rem !important; }
-    h3 { margin-top: 5px !important; margin-bottom: 10px !important; }
+    h3 { margin-top: 5px !important; margin-bottom: 12px !important; font-weight: 800 !important; }
 </style>
 """, unsafe_allow_html=True)
 
 DARK_WIDGET_FIX = """
     [data-testid="stExpander"] {
-        background-color: #0b1322 !important;
-        border: 1px solid #1e293b !important;
-        border-radius: 8px !important;
+        background-color: rgba(8, 20, 38, 0.92) !important;
+        border: 1px solid rgba(56, 189, 248, 0.45) !important;
+        border-radius: 10px !important;
     }
     [data-testid="stExpander"] summary,
     [data-testid="stExpander"] summary *,
     [data-testid="stExpander"] label,
     [data-testid="stExpander"] p,
     [data-testid="stExpander"] span {
-        color: #e2e8f0 !important;
+        color: #f1f5f9 !important;
     }
-    [data-testid="stExpander"] svg { fill: #e2e8f0 !important; }
+    [data-testid="stExpander"] svg { fill: #f1f5f9 !important; }
     [data-baseweb="select"] > div {
-        background-color: #0f172a !important;
-        border-color: #334155 !important;
+        background-color: #0d1b2e !important;
+        border-color: #38bdf8 !important;
         color: #f8fafc !important;
     }
     [data-baseweb="select"] input { color: #f8fafc !important; }
 """
 
-# 1. 活潑彩色 Bento（對齊第一張截圖）
-css_bento_playful = """
-<style>
-    .stApp { background-color: #fbfaf5; color: #1e293b; }
-    h1, h2, h3 { color: #1e293b !important; }
-    .bento-card {
-        background: #ffffff;
-        border-radius: 10px;
-        border: 1px solid #e5e7eb;
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
-        overflow: hidden;
-        margin-bottom: 12px;
-    }
-    .bento-banner {
-        padding: 7px 12px;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        font-weight: 800;
-        font-size: 1.05em;
-    }
-    .bento-pill {
-        background: rgba(255, 255, 255, 0.88);
-        font-size: 0.68em;
-        font-weight: 700;
-        padding: 2px 8px;
-        border-radius: 999px;
-    }
-    .bento-body {
-        padding: 10px 12px 6px 12px;
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
-        gap: 10px;
-    }
-    .bento-col { flex: 1; }
-    .bento-lbl { font-size: 0.72em; color: #6b7280; margin-bottom: 2px; }
-    .bento-val-t { font-size: 1.35em; font-weight: 800; color: #f59e0b; line-height: 1.2; }
-    .bento-val-h { font-size: 1.35em; font-weight: 800; color: #10b981; line-height: 1.2; }
-    .bento-foot {
-        padding: 4px 12px 9px 12px;
-        display: flex;
-        justify-content: space-between;
-        font-size: 0.7em;
-        color: #9ca3af;
-    }
-
-    .bento-green .bento-banner { background: linear-gradient(90deg, #9ce3c6 0%, #83d8b7 100%); color: #1f2937; }
-    .bento-green .bento-pill { color: #059669; }
-
-    .bento-yellow { border-color: #fde68a; }
-    .bento-yellow .bento-banner { background: linear-gradient(90deg, #fde08d 0%, #fbd36b 100%); color: #1f2937; }
-    .bento-yellow .bento-pill { color: #d97706; }
-
-    .bento-red { border-color: #fca5a5; }
-    .bento-red .bento-banner { background: linear-gradient(90deg, #fca5a5 0%, #f87171 100%); color: #1f2937; }
-    .bento-red .bento-pill { color: #dc2626; }
-
-    .bento-offline .bento-banner { background: #e5e7eb; color: #4b5563; }
-    .bento-offline .bento-pill { color: #6b7280; }
-    .bento-offline .bento-val-t, .bento-offline .bento-val-h { color: #9ca3af; }
-</style>
-"""
-
-# 2. 未來 HUD 科技感（對齊第二張截圖）
+# 1. 未來 HUD 科技感
 css_hud_scifi = f"""
 <style>
-    .stApp {{ background-color: #060b14; color: #e2e8f0; }}
-    h1, h2, h3 {{ color: #f1f5f9 !important; }}
-    hr {{ border-color: #1e293b !important; }}
+    .stApp {{
+        background: radial-gradient(circle at 50% 0%, #091e3a 0%, #030914 78%);
+        color: #e0f2fe;
+        font-family: 'Consolas', 'Segoe UI', monospace;
+    }}
+    h1, h2, h3, h4 {{
+        color: #38bdf8 !important;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        text-shadow: 0 0 12px rgba(56, 189, 248, 0.45);
+    }}
+    hr {{ border-color: rgba(56, 189, 248, 0.3) !important; }}
     {DARK_WIDGET_FIX}
 
     .hud-card {{
-        background: #08101d;
-        border: 1px solid #162840;
-        border-radius: 6px;
-        padding: 10px 12px 8px 12px;
-        margin-bottom: 12px;
+        background: linear-gradient(180deg, rgba(10, 31, 58, 0.94) 0%, rgba(4, 14, 28, 0.98) 100%);
+        border: 1.5px solid #0ea5e9;
+        clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 14px, 100% calc(100% - 14px), calc(100% - 14px) 100%, 14px 100%, 0 calc(100% - 14px), 0 14px);
+        padding: 13px 15px 11px 15px;
+        margin-bottom: 14px;
+        box-shadow: inset 0 0 22px rgba(14, 165, 233, 0.22);
     }}
     .hud-top {{
         display: flex;
         justify-content: space-between;
         align-items: center;
-        margin-bottom: 8px;
+        border-bottom: 1px solid rgba(56, 189, 248, 0.35);
+        padding-bottom: 6px;
+        margin-bottom: 10px;
     }}
-    .hud-room {{ font-size: 1.15em; font-weight: 800; color: #f8fafc; }}
+    .hud-room {{
+        font-size: 1.2em;
+        font-weight: 800;
+        color: #7dd3fc;
+        letter-spacing: 1px;
+    }}
     .hud-tag {{
         font-size: 0.65em;
-        font-weight: 700;
-        padding: 2px 7px;
-        border-radius: 3px;
-        letter-spacing: 0.4px;
+        font-weight: 800;
+        padding: 2px 8px;
+        border-radius: 2px;
+        background: rgba(14, 165, 233, 0.14);
+        border: 1px solid #38bdf8;
+        color: #38bdf8;
+        letter-spacing: 0.8px;
     }}
     .hud-grid {{
         display: flex;
         justify-content: space-between;
-        gap: 8px;
-        margin-bottom: 6px;
+        gap: 9px;
+        margin-bottom: 8px;
     }}
     .hud-box {{
         flex: 1;
-        background: #060c16;
-        border: 1px solid #132338;
-        border-radius: 4px;
-        padding: 6px 8px;
+        background: rgba(3, 12, 24, 0.85);
+        border: 1px solid rgba(56, 189, 248, 0.35);
+        border-left: 3px solid #38bdf8;
+        padding: 7px 9px;
     }}
-    .hud-lbl {{ font-size: 0.65em; color: #64748b; font-weight: 700; letter-spacing: 0.4px; }}
-    .hud-num {{ font-size: 1.25em; font-weight: 800; margin: 2px 0 5px 0; }}
-    .hud-bars {{ display: flex; gap: 3px; height: 5px; }}
-    .hud-seg {{ flex: 1; height: 100%; background: #162232; border-radius: 1px; }}
+    .hud-lbl {{
+        font-size: 0.65em;
+        color: #38bdf8;
+        font-weight: 700;
+        letter-spacing: 0.8px;
+    }}
+    .hud-num {{
+        font-size: 1.38em;
+        font-weight: 900;
+        color: #2dd4bf;
+        text-shadow: 0 0 10px rgba(45, 212, 191, 0.45);
+        margin: 2px 0 6px 0;
+    }}
+    .hud-bars {{
+        display: flex;
+        gap: 3px;
+        height: 6px;
+    }}
+    .hud-seg {{
+        flex: 1;
+        height: 100%;
+        background: rgba(56, 189, 248, 0.14);
+    }}
     .hud-foot {{
         display: flex;
         justify-content: space-between;
         font-size: 0.7em;
-        color: #475569;
-        padding-top: 2px;
+        color: #64748b;
+        border-top: 1px solid rgba(56, 189, 248, 0.2);
+        padding-top: 5px;
     }}
 
-    .hud-green .hud-tag {{ color: #34d399; border: 1px solid #065f46; background: rgba(16, 185, 129, 0.12); }}
-    .hud-green .hud-num {{ color: #34d399; }}
-    .hud-green .hud-seg.on {{ background: #2dd4bf; }}
+    .hud-green .hud-tag {{ color: #2dd4bf; border-color: #2dd4bf; background: rgba(45, 212, 191, 0.14); }}
+    .hud-green .hud-seg.on {{ background: #2dd4bf; box-shadow: 0 0 6px #2dd4bf; }}
 
-    .hud-yellow {{ border-color: #a16207; }}
-    .hud-yellow .hud-tag {{ color: #facc15; border: 1px solid #854d0e; background: rgba(234, 179, 8, 0.14); }}
-    .hud-yellow .hud-num {{ color: #facc15; }}
-    .hud-yellow .hud-seg.on {{ background: #eab308; }}
+    .hud-yellow {{ border-color: #f59e0b; }}
+    .hud-yellow .hud-box {{ border-left-color: #fbbf24; border-color: rgba(245, 158, 11, 0.4); }}
+    .hud-yellow .hud-tag {{ color: #fbbf24; border-color: #fbbf24; background: rgba(251, 191, 36, 0.16); }}
+    .hud-yellow .hud-num {{ color: #fbbf24; text-shadow: 0 0 10px rgba(251, 191, 36, 0.5); }}
+    .hud-yellow .hud-seg.on {{ background: #fbbf24; box-shadow: 0 0 6px #fbbf24; }}
 
-    .hud-red {{ border-color: #be123c; }}
-    .hud-red .hud-tag {{ color: #fb7185; border: 1px solid #9f1239; background: rgba(244, 63, 94, 0.16); }}
-    .hud-red .hud-num {{ color: #fb7185; }}
-    .hud-red .hud-seg.on {{ background: #f43f5e; }}
+    .hud-red {{ border-color: #f43f5e; }}
+    .hud-red .hud-box {{ border-left-color: #fb7185; border-color: rgba(244, 63, 94, 0.45); }}
+    .hud-red .hud-tag {{ color: #fb7185; border-color: #fb7185; background: rgba(251, 113, 133, 0.18); }}
+    .hud-red .hud-num {{ color: #fb7185; text-shadow: 0 0 12px rgba(251, 113, 133, 0.6); }}
+    .hud-red .hud-seg.on {{ background: #fb7185; box-shadow: 0 0 6px #fb7185; }}
 
-    .hud-offline {{ border-color: #334155; opacity: 0.7; }}
-    .hud-offline .hud-tag {{ color: #94a3b8; border: 1px solid #475569; }}
-    .hud-offline .hud-num {{ color: #94a3b8; }}
-    .hud-offline .hud-seg.on {{ background: #64748b; }}
+    .hud-offline {{ border-color: #475569; opacity: 0.72; }}
+    .hud-offline .hud-box {{ border-left-color: #64748b; }}
+    .hud-offline .hud-tag {{ color: #94a3b8; border-color: #64748b; background: transparent; }}
+    .hud-offline .hud-num {{ color: #94a3b8; text-shadow: none; }}
 </style>
 """
 
-# 3. 酷炫高對比霓虹（對齊第三張截圖）
+# 2. 活潑彩色 Bento
+css_bento_playful = """
+<style>
+    .stApp {
+        background: linear-gradient(135deg, #ecfdf5 0%, #fffbeb 52%, #fdf2f8 100%);
+        color: #1e293b;
+    }
+    h1, h2, h3 { color: #0f172a !important; }
+    .bento-card {
+        background: #ffffff;
+        border-radius: 18px;
+        border: 2px solid #e2e8f0;
+        box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
+        overflow: hidden;
+        margin-bottom: 14px;
+    }
+    .bento-banner {
+        padding: 9px 14px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-weight: 800;
+        font-size: 1.1em;
+    }
+    .bento-pill {
+        background: rgba(255, 255, 255, 0.92);
+        font-size: 0.7em;
+        font-weight: 800;
+        padding: 3px 10px;
+        border-radius: 999px;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    }
+    .bento-body {
+        padding: 12px 14px 8px 14px;
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+    }
+    .bento-tile {
+        flex: 1;
+        background: #f8fafc;
+        border-radius: 12px;
+        padding: 8px 10px;
+    }
+    .bento-lbl { font-size: 0.74em; font-weight: 700; color: #64748b; }
+    .bento-val-t { font-size: 1.42em; font-weight: 900; color: #f59e0b; line-height: 1.2; margin-top: 2px; }
+    .bento-val-h { font-size: 1.42em; font-weight: 900; color: #10b981; line-height: 1.2; margin-top: 2px; }
+    .bento-foot {
+        padding: 4px 14px 11px 14px;
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.72em;
+        color: #94a3b8;
+        font-weight: 600;
+    }
+
+    .bento-green { border-color: #a7f3d0; }
+    .bento-green .bento-banner { background: linear-gradient(90deg, #6ee7b7 0%, #99f6e4 100%); color: #064e3b; }
+    .bento-green .bento-pill { color: #059669; }
+    .bento-green .bento-tile { background: #f0fdf4; }
+
+    .bento-yellow { border-color: #fde68a; }
+    .bento-yellow .bento-banner { background: linear-gradient(90deg, #fcd34d 0%, #fed7aa 100%); color: #78350f; }
+    .bento-yellow .bento-pill { color: #d97706; }
+    .bento-yellow .bento-tile { background: #fffbeb; }
+
+    .bento-red { border-color: #fda4af; }
+    .bento-red .bento-banner { background: linear-gradient(90deg, #fb7185 0%, #fecdd3 100%); color: #881337; }
+    .bento-red .bento-pill { color: #e11d48; }
+    .bento-red .bento-tile { background: #fff1f2; }
+
+    .bento-offline { border-color: #cbd5e1; }
+    .bento-offline .bento-banner { background: #e2e8f0; color: #475569; }
+    .bento-offline .bento-pill { color: #64748b; }
+    .bento-offline .bento-val-t, .bento-offline .bento-val-h { color: #94a3b8; }
+</style>
+"""
+
+# 3. 酷炫高對比霓虹
 css_neon_highcontrast = f"""
 <style>
-    .stApp {{ background-color: #050507; color: #f8fafc; }}
+    .stApp {{
+        background-color: #040407;
+        color: #f8fafc;
+        font-family: 'Consolas', 'Segoe UI', sans-serif;
+    }}
     h1, h2, h3 {{ color: #f8fafc !important; }}
-    hr {{ border-color: #1e293b !important; }}
+    hr {{ border-color: #1e1b4b !important; }}
     {DARK_WIDGET_FIX}
 
     .neon-card {{
-        background: #08080c;
-        border: 1.5px solid #00e5ff;
-        border-radius: 8px;
-        padding: 10px 12px 8px 12px;
-        margin-bottom: 12px;
-        box-shadow: 0 0 8px rgba(0, 229, 255, 0.22);
+        background: #08080f;
+        border: 2px solid #00f0ff;
+        border-radius: 10px;
+        padding: 12px 14px 10px 14px;
+        margin-bottom: 14px;
+        box-shadow: 0 0 16px rgba(0, 240, 255, 0.32), inset 0 0 10px rgba(0, 240, 255, 0.08);
     }}
     .neon-head {{
         display: flex;
         justify-content: space-between;
         align-items: center;
-        margin-bottom: 8px;
+        margin-bottom: 9px;
     }}
-    .neon-room {{ font-size: 1.15em; font-weight: 800; color: #ffffff; }}
+    .neon-room {{ font-size: 1.2em; font-weight: 900; color: #ffffff; letter-spacing: 0.6px; }}
     .neon-badge {{
-        font-size: 0.65em;
-        font-weight: 800;
-        padding: 2px 7px;
-        border-radius: 3px;
-        color: #38bdf8;
-        border: 1px solid #0284c7;
-        background: rgba(2, 132, 199, 0.12);
+        font-size: 0.66em;
+        font-weight: 900;
+        padding: 2px 8px;
+        border-radius: 4px;
+        color: #00f0ff;
+        border: 1.5px solid #00f0ff;
+        background: rgba(0, 240, 255, 0.14);
+        box-shadow: 0 0 8px rgba(0, 240, 255, 0.35);
     }}
     .neon-row {{
         display: flex;
         justify-content: space-between;
-        gap: 8px;
-        margin-bottom: 6px;
+        gap: 9px;
+        margin-bottom: 7px;
     }}
     .neon-box {{
         flex: 1;
-        background: #060609;
-        border: 1px solid #1a1b26;
-        border-radius: 4px;
-        padding: 6px 8px;
+        background: #0d0d18;
+        border: 1px solid #1e1e32;
+        border-radius: 6px;
+        padding: 7px 9px;
     }}
-    .neon-lbl {{ font-size: 0.62em; color: #64748b; font-weight: 700; margin-bottom: 4px; letter-spacing: 0.4px; }}
+    .neon-lbl {{ font-size: 0.64em; color: #94a3b8; font-weight: 800; margin-bottom: 4px; letter-spacing: 0.5px; }}
     .neon-bar-val-t {{
-        border-left: 3px solid #facc15;
-        padding-left: 7px;
-        font-size: 1.2em;
-        font-weight: 800;
-        color: #facc15;
-        line-height: 1.1;
+        border-left: 4px solid #a3e635;
+        padding-left: 8px;
+        font-size: 1.32em;
+        font-weight: 900;
+        color: #a3e635;
+        text-shadow: 0 0 10px rgba(163, 230, 53, 0.5);
+        line-height: 1.15;
     }}
     .neon-bar-val-h {{
-        border-left: 3px solid #e879f9;
-        padding-left: 7px;
-        font-size: 1.2em;
-        font-weight: 800;
-        color: #e879f9;
-        line-height: 1.1;
+        border-left: 4px solid #ff2a85;
+        padding-left: 8px;
+        font-size: 1.32em;
+        font-weight: 900;
+        color: #ff2a85;
+        text-shadow: 0 0 10px rgba(255, 42, 133, 0.55);
+        line-height: 1.15;
     }}
     .neon-foot {{
         display: flex;
         justify-content: space-between;
         font-size: 0.7em;
-        color: #475569;
-        padding-top: 2px;
+        color: #64748b;
+        border-top: 1px solid #1a1a2e;
+        padding-top: 5px;
     }}
 
-    .neon-yellow {{ border-color: #eab308; box-shadow: 0 0 10px rgba(234, 179, 8, 0.3); }}
-    .neon-yellow .neon-badge {{ color: #facc15; border-color: #ca8a04; background: rgba(234, 179, 8, 0.15); }}
+    .neon-yellow {{
+        border-color: #facc15;
+        box-shadow: 0 0 18px rgba(250, 204, 21, 0.42), inset 0 0 12px rgba(250, 204, 21, 0.12);
+    }}
+    .neon-yellow .neon-badge {{
+        color: #facc15;
+        border-color: #facc15;
+        background: rgba(250, 204, 21, 0.16);
+        box-shadow: 0 0 8px rgba(250, 204, 21, 0.4);
+    }}
+    .neon-yellow .neon-bar-val-t {{
+        color: #facc15;
+        border-left-color: #facc15;
+        text-shadow: 0 0 12px rgba(250, 204, 21, 0.6);
+    }}
 
-    .neon-red {{ border-color: #f43f5e; box-shadow: 0 0 12px rgba(244, 63, 94, 0.4); }}
-    .neon-red .neon-badge {{ color: #fb7185; border-color: #e11d48; background: rgba(244, 63, 94, 0.18); }}
-    .neon-red .neon-bar-val-t {{ color: #fb7185; border-left-color: #fb7185; }}
+    .neon-red {{
+        border-color: #ff2a85;
+        box-shadow: 0 0 22px rgba(255, 42, 133, 0.58), inset 0 0 14px rgba(255, 42, 133, 0.18);
+    }}
+    .neon-red .neon-badge {{
+        color: #ff2a85;
+        border-color: #ff2a85;
+        background: rgba(255, 42, 133, 0.2);
+        box-shadow: 0 0 10px rgba(255, 42, 133, 0.5);
+    }}
+    .neon-red .neon-bar-val-t {{
+        color: #ff2a85;
+        border-left-color: #ff2a85;
+        text-shadow: 0 0 12px rgba(255, 42, 133, 0.65);
+    }}
 
-    .neon-offline {{ border-color: #334155; box-shadow: none; opacity: 0.7; }}
-    .neon-offline .neon-badge {{ color: #94a3b8; border-color: #475569; background: transparent; }}
-    .neon-offline .neon-bar-val-t, .neon-offline .neon-bar-val-h {{ color: #94a3b8; border-left-color: #64748b; }}
+    .neon-offline {{ border-color: #475569; box-shadow: none; opacity: 0.7; }}
+    .neon-offline .neon-badge {{ color: #94a3b8; border-color: #475569; background: transparent; box-shadow: none; }}
+    .neon-offline .neon-bar-val-t, .neon-offline .neon-bar-val-h {{ color: #94a3b8; border-left-color: #64748b; text-shadow: none; }}
 </style>
 """
 
@@ -468,8 +556,8 @@ css_ringpulse = """
 </style>
 """
 
-if style_choice == "活潑彩色 Bento": st.markdown(css_bento_playful, unsafe_allow_html=True)
-elif style_choice == "未來 HUD 科技感": st.markdown(css_hud_scifi, unsafe_allow_html=True)
+if style_choice == "未來 HUD 科技感": st.markdown(css_hud_scifi, unsafe_allow_html=True)
+elif style_choice == "活潑彩色 Bento": st.markdown(css_bento_playful, unsafe_allow_html=True)
 elif style_choice == "酷炫高對比霓虹": st.markdown(css_neon_highcontrast, unsafe_allow_html=True)
 elif style_choice == "經典簡約卡片": st.markdown(css_classic, unsafe_allow_html=True)
 elif style_choice == "科技儀表板 (深色)": st.markdown(css_modern, unsafe_allow_html=True)
@@ -526,7 +614,7 @@ def get_status_color(temp, humi):
         return "yellow"
     except: return "offline"
 
-def build_hud_segments(pct, total_segs=7):
+def build_hud_segments(pct, total_segs=8):
     lit = max(0, min(total_segs, round((pct / 100.0) * total_segs)))
     return "".join(f'<div class="hud-seg {"on" if i < lit else ""}"></div>' for i in range(total_segs))
 
@@ -554,25 +642,10 @@ def render_card(chamber_id, data_dict):
 
     meta_info = f"{m_type} · {ip_addr}"
 
-    # 1. 活潑彩色 Bento（對齊第一張截圖）
-    if style_choice == "活潑彩色 Bento":
-        pill_map = {"green": "舒適正常 ✨", "yellow": "留意微調 ⚡", "red": "溫度偏高 🚨", "offline": "離線中 💤"}
-        return (
-            f'<div class="bento-card bento-{status}">'
-            f'<div class="bento-banner"><span>{chamber_id}</span><span class="bento-pill">{pill_map.get(status, "離線中")}</span></div>'
-            f'<div class="bento-body">'
-            f'<div class="bento-col"><div class="bento-lbl">☀️ 溫度</div><div class="bento-val-t">{temp_disp}</div></div>'
-            f'<div class="bento-col"><div class="bento-lbl">💧 濕度</div><div class="bento-val-h">{humi_disp}</div></div>'
-            f'</div>'
-            f'<div class="bento-foot"><span>{meta_info}</span><span>{time_disp}</span></div>'
-            f'</div>'
-        )
-
-    # 2. 未來 HUD 科技感（對齊第二張截圖）
-    elif style_choice == "未來 HUD 科技感":
+    if style_choice == "未來 HUD 科技感":
         tag_map = {"green": "ONLINE · SAFE", "yellow": "WARN · DRIFT", "red": "ALERT · HIGH", "offline": "OFFLINE"}
-        t_segs = build_hud_segments(temp_pct, total_segs=7)
-        h_segs = build_hud_segments(humi_pct, total_segs=7)
+        t_segs = build_hud_segments(temp_pct, total_segs=8)
+        h_segs = build_hud_segments(humi_pct, total_segs=8)
         return (
             f'<div class="hud-card hud-{status}">'
             f'<div class="hud-top"><span class="hud-room">{chamber_id}</span><span class="hud-tag">{tag_map.get(status, "OFFLINE")}</span></div>'
@@ -584,7 +657,19 @@ def render_card(chamber_id, data_dict):
             f'</div>'
         )
 
-    # 3. 酷炫高對比霓虹（對齊第三張截圖）
+    elif style_choice == "活潑彩色 Bento":
+        pill_map = {"green": "舒適正常 ✨", "yellow": "留意微調 ⚡", "red": "溫度偏高 🚨", "offline": "離線中 💤"}
+        return (
+            f'<div class="bento-card bento-{status}">'
+            f'<div class="bento-banner"><span>{chamber_id}</span><span class="bento-pill">{pill_map.get(status, "離線中")}</span></div>'
+            f'<div class="bento-body">'
+            f'<div class="bento-tile"><div class="bento-lbl">☀️ 溫度</div><div class="bento-val-t">{temp_disp}</div></div>'
+            f'<div class="bento-tile"><div class="bento-lbl">💧 濕度</div><div class="bento-val-h">{humi_disp}</div></div>'
+            f'</div>'
+            f'<div class="bento-foot"><span>{meta_info}</span><span>{time_disp}</span></div>'
+            f'</div>'
+        )
+
     elif style_choice == "酷炫高對比霓虹":
         badge_map = {"green": "STABLE", "yellow": "WARNING", "red": "CRITICAL", "offline": "NO SIGNAL"}
         return (
