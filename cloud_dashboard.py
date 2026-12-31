@@ -10,8 +10,6 @@ st.set_page_config(page_title="Chamber 環境雲端看板", layout="wide", initi
 # ==========================================
 st_autorefresh(interval=300000, limit=None, key="data_refresh")
 
-st.markdown("<h2 style='margin-bottom:10px;'>🏭 Chamber 溫濕度雲端即時監控</h2>", unsafe_allow_html=True)
-
 # ==========================================
 # 1. 樓層定義與【網址列狀態強制同步】機制
 # ==========================================
@@ -45,11 +43,20 @@ if "floors" in st.query_params:
 else:
     init_floors = all_floors
 
+# 讀取農曆年特效開關狀態 (預設開啟 "1")
+init_cny = st.query_params.get("cny", "1") == "1"
+
 def sync_to_url():
     st.query_params["style"] = st.session_state.ui_style
     st.query_params["floors"] = st.session_state.floor_filter
+    st.query_params["cny"] = "1" if st.session_state.cny_mode else "0"
 
-with st.expander("⚙️ 點擊展開 / 隱藏介面設定 (風格切換)", expanded=False):
+# 根據目前開關狀態動態顯示主標題
+is_cny_preview = st.session_state.get("cny_mode", init_cny)
+title_text = "🏮 🏭 Chamber 溫濕度雲端即時監控 🧧" if is_cny_preview else "🏭 Chamber 溫濕度雲端即時監控"
+st.markdown(f"<h2 style='margin-bottom:10px;'>{title_text}</h2>", unsafe_allow_html=True)
+
+with st.expander("⚙️ 點擊展開 / 隱藏介面設定 (風格切換與節慶特效)", expanded=False):
     style_choice = st.radio(
         "請選擇您喜歡的顯示風格：",
         STYLE_OPTIONS,
@@ -67,13 +74,20 @@ with st.expander("⚙️ 點擊展開 / 隱藏介面設定 (風格切換)", expa
         on_change=sync_to_url
     )
 
-if "style" not in st.query_params or "floors" not in st.query_params:
+    cny_mode = st.toggle(
+        "🏮 開啟農曆新年動態特效 (燈籠 / 賀歲跑馬燈 / 飄落紅包元寶)",
+        value=init_cny,
+        key="cny_mode",
+        on_change=sync_to_url
+    )
+
+if "style" not in st.query_params or "floors" not in st.query_params or "cny" not in st.query_params:
     sync_to_url()
 
 st.markdown("<hr style='margin-top: 5px; margin-bottom: 15px;'>", unsafe_allow_html=True)
 
 # ==========================================
-# 2. CSS 樣式定義 (貼近三款設計稿視覺語彙)
+# 2. CSS 樣式定義 (10 種風格 + 農曆年動態特效)
 # ==========================================
 st.markdown("""
 <style>
@@ -121,7 +135,6 @@ css_hud_scifi = f"""
     }}
     hr {{ border-color: rgba(56, 189, 248, 0.3) !important; }}
     {DARK_WIDGET_FIX}
-
     .hud-card {{
         background: linear-gradient(180deg, rgba(10, 31, 58, 0.94) 0%, rgba(4, 14, 28, 0.98) 100%);
         border: 1.5px solid #0ea5e9;
@@ -198,22 +211,18 @@ css_hud_scifi = f"""
         border-top: 1px solid rgba(56, 189, 248, 0.2);
         padding-top: 5px;
     }}
-
     .hud-green .hud-tag {{ color: #2dd4bf; border-color: #2dd4bf; background: rgba(45, 212, 191, 0.14); }}
     .hud-green .hud-seg.on {{ background: #2dd4bf; box-shadow: 0 0 6px #2dd4bf; }}
-
     .hud-yellow {{ border-color: #f59e0b; }}
     .hud-yellow .hud-box {{ border-left-color: #fbbf24; border-color: rgba(245, 158, 11, 0.4); }}
     .hud-yellow .hud-tag {{ color: #fbbf24; border-color: #fbbf24; background: rgba(251, 191, 36, 0.16); }}
     .hud-yellow .hud-num {{ color: #fbbf24; text-shadow: 0 0 10px rgba(251, 191, 36, 0.5); }}
     .hud-yellow .hud-seg.on {{ background: #fbbf24; box-shadow: 0 0 6px #fbbf24; }}
-
     .hud-red {{ border-color: #f43f5e; }}
     .hud-red .hud-box {{ border-left-color: #fb7185; border-color: rgba(244, 63, 94, 0.45); }}
     .hud-red .hud-tag {{ color: #fb7185; border-color: #fb7185; background: rgba(251, 113, 133, 0.18); }}
     .hud-red .hud-num {{ color: #fb7185; text-shadow: 0 0 12px rgba(251, 113, 133, 0.6); }}
     .hud-red .hud-seg.on {{ background: #fb7185; box-shadow: 0 0 6px #fb7185; }}
-
     .hud-offline {{ border-color: #475569; opacity: 0.72; }}
     .hud-offline .hud-box {{ border-left-color: #64748b; }}
     .hud-offline .hud-tag {{ color: #94a3b8; border-color: #64748b; background: transparent; }}
@@ -276,22 +285,18 @@ css_bento_playful = """
         color: #94a3b8;
         font-weight: 600;
     }
-
     .bento-green { border-color: #a7f3d0; }
     .bento-green .bento-banner { background: linear-gradient(90deg, #6ee7b7 0%, #99f6e4 100%); color: #064e3b; }
     .bento-green .bento-pill { color: #059669; }
     .bento-green .bento-tile { background: #f0fdf4; }
-
     .bento-yellow { border-color: #fde68a; }
     .bento-yellow .bento-banner { background: linear-gradient(90deg, #fcd34d 0%, #fed7aa 100%); color: #78350f; }
     .bento-yellow .bento-pill { color: #d97706; }
     .bento-yellow .bento-tile { background: #fffbeb; }
-
     .bento-red { border-color: #fda4af; }
     .bento-red .bento-banner { background: linear-gradient(90deg, #fb7185 0%, #fecdd3 100%); color: #881337; }
     .bento-red .bento-pill { color: #e11d48; }
     .bento-red .bento-tile { background: #fff1f2; }
-
     .bento-offline { border-color: #cbd5e1; }
     .bento-offline .bento-banner { background: #e2e8f0; color: #475569; }
     .bento-offline .bento-pill { color: #64748b; }
@@ -310,7 +315,6 @@ css_neon_highcontrast = f"""
     h1, h2, h3 {{ color: #f8fafc !important; }}
     hr {{ border-color: #1e1b4b !important; }}
     {DARK_WIDGET_FIX}
-
     .neon-card {{
         background: #08080f;
         border: 2px solid #00f0ff;
@@ -376,7 +380,6 @@ css_neon_highcontrast = f"""
         border-top: 1px solid #1a1a2e;
         padding-top: 5px;
     }}
-
     .neon-yellow {{
         border-color: #facc15;
         box-shadow: 0 0 18px rgba(250, 204, 21, 0.42), inset 0 0 12px rgba(250, 204, 21, 0.12);
@@ -392,7 +395,6 @@ css_neon_highcontrast = f"""
         border-left-color: #facc15;
         text-shadow: 0 0 12px rgba(250, 204, 21, 0.6);
     }}
-
     .neon-red {{
         border-color: #ff2a85;
         box-shadow: 0 0 22px rgba(255, 42, 133, 0.58), inset 0 0 14px rgba(255, 42, 133, 0.18);
@@ -408,7 +410,6 @@ css_neon_highcontrast = f"""
         border-left-color: #ff2a85;
         text-shadow: 0 0 12px rgba(255, 42, 133, 0.65);
     }}
-
     .neon-offline {{ border-color: #475569; box-shadow: none; opacity: 0.7; }}
     .neon-offline .neon-badge {{ color: #94a3b8; border-color: #475569; background: transparent; box-shadow: none; }}
     .neon-offline .neon-bar-val-t, .neon-offline .neon-bar-val-h {{ color: #94a3b8; border-left-color: #64748b; text-shadow: none; }}
@@ -556,6 +557,101 @@ css_ringpulse = """
 </style>
 """
 
+# 農曆新年疊加動態特效 (適用全部 10 種風格，不遮擋操作)
+cny_overlay_html = """
+<style>
+    /* 左右搖擺紅燈籠 */
+    .cny-lantern-box {
+        position: fixed;
+        top: -8px;
+        z-index: 9999;
+        pointer-events: none;
+        transform-origin: top center;
+        animation: cny-swing 3.5s ease-in-out infinite;
+    }
+    .cny-lantern-left { left: 20px; }
+    .cny-lantern-right { right: 20px; animation-delay: -1.75s; }
+    .cny-lantern {
+        font-size: 2.9rem;
+        filter: drop-shadow(0 0 12px rgba(255, 68, 0, 0.75));
+    }
+    @keyframes cny-swing {
+        0%, 100% { transform: rotate(-6deg); }
+        50% { transform: rotate(6deg); }
+    }
+
+    /* 紅金賀歲跑馬燈橫幅 */
+    .cny-marquee {
+        width: 100%;
+        overflow: hidden;
+        background: linear-gradient(90deg, #8e0e00 0%, #d41414 50%, #8e0e00 100%) !important;
+        padding: 6px 0;
+        border-radius: 8px;
+        border: 1.5px solid #ffd700;
+        margin-bottom: 14px;
+        box-shadow: 0 3px 12px rgba(212, 20, 20, 0.35);
+    }
+    .cny-marquee-text {
+        display: inline-block;
+        white-space: nowrap;
+        padding-left: 100%;
+        animation: cny-marquee-scroll 20s linear infinite;
+        font-size: 0.95em;
+        font-weight: 800;
+        letter-spacing: 1px;
+        color: #ffd700 !important;
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+    }
+    @keyframes cny-marquee-scroll {
+        0% { transform: translateX(0); }
+        100% { transform: translateX(-100%); }
+    }
+
+    /* 全螢幕飄落紅包 / 金元寶 (滑鼠可穿透) */
+    .cny-particles {
+        position: fixed;
+        top: 0; left: 0;
+        width: 100vw; height: 100vh;
+        pointer-events: none;
+        z-index: 9998;
+        overflow: hidden;
+    }
+    .cny-drop {
+        position: absolute;
+        top: -10%;
+        opacity: 0.5;
+        animation: cny-fall linear infinite;
+        font-size: 1.25rem;
+    }
+    @keyframes cny-fall {
+        0% { transform: translateY(-10vh) rotate(0deg); opacity: 0.65; }
+        100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+    }
+    .cd1 { left: 7%;  animation-duration: 9.5s; animation-delay: 0s; }
+    .cd2 { left: 22%; animation-duration: 12.5s; animation-delay: 2s; }
+    .cd3 { left: 39%; animation-duration: 10.5s; animation-delay: 4s; }
+    .cd4 { left: 57%; animation-duration: 13s;   animation-delay: 1s; }
+    .cd5 { left: 74%; animation-duration: 11s;   animation-delay: 3s; }
+    .cd6 { left: 90%; animation-duration: 9s;    animation-delay: 5s; }
+</style>
+
+<div class="cny-lantern-box cny-lantern-left"><div class="cny-lantern">🏮</div></div>
+<div class="cny-lantern-box cny-lantern-right"><div class="cny-lantern">🏮</div></div>
+
+<div class="cny-marquee">
+    <div class="cny-marquee-text">🧧 恭賀新禧・新春大吉！願所有 Chamber 溫濕度穩定達標、設備乖乖不警報、測試一路綠燈！ 🏮✨</div>
+</div>
+
+<div class="cny-particles">
+    <div class="cny-drop cd1">🧧</div>
+    <div class="cny-drop cd2">💰</div>
+    <div class="cny-drop cd3">✨</div>
+    <div class="cny-drop cd4">🏮</div>
+    <div class="cny-drop cd5">💰</div>
+    <div class="cny-drop cd6">🧧</div>
+</div>
+"""
+
 if style_choice == "未來 HUD 科技感": st.markdown(css_hud_scifi, unsafe_allow_html=True)
 elif style_choice == "活潑彩色 Bento": st.markdown(css_bento_playful, unsafe_allow_html=True)
 elif style_choice == "酷炫高對比霓虹": st.markdown(css_neon_highcontrast, unsafe_allow_html=True)
@@ -566,6 +662,10 @@ elif style_choice == "極簡進度條 (直觀)": st.markdown(css_minimal, unsafe
 elif style_choice == "賽博龐克 (霓虹科幻)": st.markdown(css_cyberpunk, unsafe_allow_html=True)
 elif style_choice == "玻璃擬物 (液體波紋)": st.markdown(css_glassmorphism, unsafe_allow_html=True)
 elif style_choice == "極簡光環 (脈動警報)": st.markdown(css_ringpulse, unsafe_allow_html=True)
+
+# 若開啟過年特效，疊加在任何一種風格上方
+if cny_mode:
+    st.markdown(cny_overlay_html, unsafe_allow_html=True)
 
 # ==========================================
 # 3. 資料獲取與處理邏輯
@@ -578,7 +678,6 @@ CSV_URL = f"https://docs.google.com/spreadsheets/d/{SHEET_ID}/gviz/tq?tqx=out:cs
 def get_latest_data():
     try:
         df = pd.read_csv(CSV_URL)
-
         if len(df.columns) >= 7:
             df = df.iloc[:, :7]
             df.columns = ['更新時間', 'Chamber', '溫度', '濕度', '狀態', '機型', 'IP']
@@ -587,10 +686,8 @@ def get_latest_data():
             df.columns = ['更新時間', 'Chamber', '溫度', '濕度', '狀態']
             df['機型'] = "---"
             df['IP'] = "---"
-
         df['Chamber'] = df['Chamber'].astype(str).str.replace(r'\.0$', '', regex=True).str.strip()
         latest_df = df.drop_duplicates(subset=['Chamber'], keep='first')
-
         data_dict = {}
         for _, row in latest_df.iterrows():
             data_dict[row['Chamber']] = {
@@ -772,6 +869,7 @@ def render_card(chamber_id, data_dict):
 # 5. 主畫面佈局渲染
 # ==========================================
 data_dict = get_latest_data()
+floor_icon = "🏮" if cny_mode else "📍"
 
 if not selected_floors:
     st.info("💡 請從上方選單中至少選擇一個樓層來顯示資料。")
@@ -779,7 +877,7 @@ else:
     for floor in all_floors:
         if floor in selected_floors:
             rooms = Chambers[floor]
-            st.markdown(f"### 📍 {floor} Chamber")
+            st.markdown(f"### {floor_icon} {floor} Chamber")
             cols = st.columns(4)
             for i, chamber in enumerate(rooms):
                 with cols[i % 4]:
