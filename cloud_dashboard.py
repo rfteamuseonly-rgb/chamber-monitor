@@ -467,4 +467,65 @@ def render_card(chamber_id, data_dict):
             f'<div class="cyber-header"><span>{chamber_id}</span><span class="cyber-warn-badge">{warn_txt}</span></div>'
             f'<div class="cyber-data-container">'
             f'<div class="cyber-data">TMP<span class="cyber-val">{temp_disp}</span></div>'
-           
+            f'<div class="cyber-data">HUM<span class="cyber-val">{humi_disp}</span></div>'
+            f'</div>'
+            f'<div style="display:flex; justify-content:space-between; font-size:0.7em; color:#888; margin-top:8px; border-top:1px dashed #333; padding-top:4px;">'
+            f'<span>[{m_type}] {ip_addr}</span><span>SYNC: {time_disp}</span></div></div>'
+        )
+
+    elif style_choice == "玻璃擬物 (液體波紋)":
+        return (
+            f'<div class="glass-card glass-{status}">'
+            f'<div class="glass-liquid" style="top: {100 - (humi_pct * 0.8)}%;"></div>'
+            f'<div class="glass-header">{chamber_id}</div>'
+            f'<div class="glass-data-row">'
+            f'<div class="glass-data-block"><div class="glass-label">溫度</div><div class="glass-val">{temp_disp}</div></div>'
+            f'<div class="glass-data-block"><div class="glass-label">濕度</div><div class="glass-val">{humi_disp}</div></div>'
+            f'</div>'
+            f'<div style="display:flex; justify-content:space-between; font-size:0.7em; color:#555; margin-top:8px; z-index:2; position:relative;">'
+            f'<span>{meta_info}</span><span>{time_disp}</span></div></div>'
+        )
+
+    elif style_choice == "極簡光環 (脈動警報)":
+        color_t = "#fc8181" if status == "red" else ("#ecc94b" if status == "yellow" else "#4299e1")
+        color_h = "#fc8181" if status == "red" else ("#ecc94b" if status == "yellow" else "#48bb78")
+        return (
+            f'<div class="ring-card ring-{status}">'
+            f'<div class="ring-header">{chamber_id}</div>'
+            f'<div class="ring-container">'
+            f'<div style="text-align:center;"><div class="ring-gauge" style="background: conic-gradient({color_t} {temp_pct}%, #edf2f7 0);"><div class="ring-inner">Temp</div></div><div class="ring-data-val">{temp_disp}</div></div>'
+            f'<div style="text-align:center;"><div class="ring-gauge" style="background: conic-gradient({color_h} {humi_pct}%, #edf2f7 0);"><div class="ring-inner">Humi</div></div><div class="ring-data-val">{humi_disp}</div></div>'
+            f'</div>'
+            f'<div style="display:flex; justify-content:space-between; width:100%; font-size:0.75em; color:#a0aec0; margin-top:12px;">'
+            f'<span>{meta_info}</span><span>{time_disp}</span></div></div>'
+        )
+
+    elif style_choice == "新春賀歲 (紅金動態)":
+        badge_txt = "🏮 平安" if status == "green" else ("⚠️ 注意" if status == "yellow" else ("🚨 警報" if status == "red" else "⚪ 離線"))
+        return (
+            f'<div class="cny-card cny-{status}">'
+            f'<div class="cny-header"><span class="cny-room">{chamber_id}</span><span class="cny-badge">{badge_txt}</span></div>'
+            f'<div class="cny-data-row">'
+            f'<div class="cny-data-box"><div class="cny-label">溫度</div><div class="cny-val">{temp_disp}</div></div>'
+            f'<div class="cny-data-box"><div class="cny-label">濕度</div><div class="cny-val">{humi_disp}</div></div>'
+            f'</div>'
+            f'<div class="cny-footer"><span>{meta_info}</span><span>{time_disp}</span></div></div>'
+        )
+
+# ==========================================
+# 5. 主畫面佈局渲染
+# ==========================================
+data_dict = get_latest_data()
+
+if not selected_floors:
+    st.info("💡 請從上方選單中至少選擇一個樓層來顯示資料。")
+else:
+    for floor in all_floors:
+        if floor in selected_floors:
+            rooms = Chambers[floor]
+            st.markdown(f"### 📍 {floor} Chamber")
+            cols = st.columns(4)
+            for i, chamber in enumerate(rooms):
+                with cols[i % 4]:
+                    st.markdown(render_card(chamber, data_dict), unsafe_allow_html=True)
+            st.markdown("<div style='height: 10px;'></div>", unsafe_allow_html=True)
